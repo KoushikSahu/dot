@@ -1,17 +1,17 @@
 setupVersion: 3
 modelRoles:
-  default: stencil/google/gemini-4-neon
-  smol: opencode-go/hy4-flash:auto
+  default: opencode-go/deepseek-v4.1-flash:auto
+  smol: opencode-go/deepseek-v4.1-flash:auto
   web: web/parallel
   speech: local/phonon-31m
   dictation: local/fluid-speech-pro
   judge: stencil/jev-latest
-  slow: stencil/openai/gpt-6.3-astra:auto
-  vision: opencode-go/hy4-flash:auto
+  slow: stencil/google/gemini-4-neon:auto
+  vision: stencil/google/gemini-4-neon:auto
   plan: stencil/openai/gpt-6.3-astra:auto
-  commit: opencode-go/hy4-flash:auto
+  commit: opencode-go/deepseek-v4.1-flash:auto
   tiny: opencode-go/hy4-flash:auto
-  memory: opencode-go/hy4-flash:auto
+  memory: opencode-go/deepseek-v4.1-flash:auto
   task: opencode-go/deepseek-v4.1-flash:auto
   advisor: opencode-go/muse-ember-1.1:auto
   widget: opencode-go/hy4-flash:auto
@@ -56,15 +56,44 @@ update:
 retry:
   fallbackChains:
     default:
-      - opencode-go/deepseek-v4.1-flash
+      - stencil/deepseek/deepseek-v4.1-flash:auto
+      - opencode-go/beam-contributor:auto
+    advisor:
+      - opencode-go/deepseek-v4.1-flash:auto
+      - opencode-go/beam-contributor:auto
+    slow:
+      - opencode-go/deepseek-v4.1-flash:auto
+      - opencode-go/beam-contributor:auto
+    plan:
+      - opencode-go/deepseek-v4.1-flash:auto
+      - opencode-go/beam-contributor:auto
+    smol:
+      - stencil/deepseek/deepseek-v4.1-flash:auto
+      - opencode-go/beam-contributor:auto
+    tiny:
+      - stencil/openai/gpt-6-luna:auto
+      - opencode-go/beam-contributor:auto
+    widget:
+      - stencil/openai/gpt-6-luna:auto
+      - opencode-go/beam-contributor:auto
+    vision:
+      - opencode-go/deepseek-v4.1-flash:auto
+    commit:
+      - stencil/deepseek/deepseek-v4.1-flash:auto
     judge:
-      - opencode-go/jev-1.13-free
-  maxRetries: 3
-  fallbackRevertPolicy: never
+      - opencode-go/jev-1.16
+      - opencode-go/deepseek-v4.1-flash:auto
+  maxRetries: 10
+  fallbackOn: any
+  rateLimitWalksChain: true
+  usageAwareFallback: true
+  usageReservePct: 10
+  usageReservePolicy: auto
+  fallbackRevertPolicy: cooldown-expiry
 cycleOrder:
-  - smol
   - default
   - slow
+  - plan
 spotlight:
   experiment:
     enabled: true
