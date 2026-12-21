@@ -1,35 +1,23 @@
 setupVersion: 3
-modelRoles:
-  default: opencode-go/deepseek-v4.1-flash:auto
-  smol: opencode-go/deepseek-v4.1-flash:auto
-  web: web/parallel
-  speech: local/phonon-31m
-  dictation: local/fluid-speech-pro
-  judge: stencil/jev-latest
-  slow: stencil/google/gemini-4-neon:auto
-  vision: stencil/google/gemini-4-neon:auto
-  plan: stencil/openai/gpt-6.3-astra:auto
-  commit: opencode-go/deepseek-v4.1-flash:auto
-  tiny: opencode-go/hy4-flash:auto
-  memory: opencode-go/deepseek-v4.1-flash:auto
-  task: opencode-go/deepseek-v4.1-flash:auto
-  advisor: opencode-go/muse-ember-1.1:auto
-  widget: opencode-go/hy4-flash:auto
-defaultThinkingLevel: auto
 theme:
   dark: dark-gruvbox
 composer:
-  shape: pi
+  shape: claude
+  providerIcon: true
+  tokenRate: true
 statusLine:
   preset: custom
   leftSegments:
+    - mode
     - model
     - path
+    - session_name
     - git
   rightSegments:
-    - session_name
-    - token_rate
     - token_total
+    - cost
+    - time_spent
+    - cache
     - cache_hit
     - usage
     - context_pct
@@ -45,60 +33,78 @@ statusLine:
       showUnstaged: false
       showUntracked: false
   compactThinkingLevel: false
-edit:
-  mode: hashline
-task:
-  eager: always
-  enableLsp: true
-  showResolvedModelBadge: true
-update:
-  auto: true
-retry:
-  fallbackChains:
-    default:
-      - stencil/deepseek/deepseek-v4.1-flash:auto
-      - opencode-go/beam-contributor:auto
-    advisor:
-      - opencode-go/deepseek-v4.1-flash:auto
-      - opencode-go/beam-contributor:auto
-    slow:
-      - opencode-go/deepseek-v4.1-flash:auto
-      - opencode-go/beam-contributor:auto
-    plan:
-      - opencode-go/deepseek-v4.1-flash:auto
-      - opencode-go/beam-contributor:auto
-    smol:
-      - stencil/deepseek/deepseek-v4.1-flash:auto
-      - opencode-go/beam-contributor:auto
-    tiny:
-      - stencil/openai/gpt-6-luna:auto
-      - opencode-go/beam-contributor:auto
-    widget:
-      - stencil/openai/gpt-6-luna:auto
-      - opencode-go/beam-contributor:auto
-    vision:
-      - opencode-go/deepseek-v4.1-flash:auto
-    commit:
-      - stencil/deepseek/deepseek-v4.1-flash:auto
-    judge:
-      - opencode-go/jev-1.16
-      - opencode-go/deepseek-v4.1-flash:auto
-  maxRetries: 10
-  fallbackOn: any
-  rateLimitWalksChain: true
-  usageAwareFallback: true
-  usageReservePct: 10
-  usageReservePolicy: auto
-  fallbackRevertPolicy: cooldown-expiry
+display:
+  cacheMissMarker: true
+  subagentLivePreview: true
+  usage:
+    items:
+      - turn.time
+      - turn.tokens
+      - turn.cost
+      - request.delta
+      - request.duration
+      - request.cache
+      - request.ttft
+      - request.rate
+modelRoles:
+  default: opencode-go/deepseek-v4.1-flash:auto
+  smol: opencode-go/hy4-flash:auto
+  web: web/parallel
+  speech: local/phonon-31m
+  dictation: local/fluid-speech-pro
+  judge: stencil/jev-latest
+  slow: stencil/google/gemini-4-neon:auto
+  vision: stencil/google/gemini-4-neon:auto
+  plan: stencil/google/gemini-4-neon:auto
+  commit: opencode-go/deepseek-v4.1-flash:auto
+  tiny: opencode-go/hy4-flash:auto
+  memory: opencode-go/deepseek-v4.1-flash:auto
+  task: opencode-go/deepseek-v4.1-flash:auto
+  advisor: opencode-go/muse-ember-1.1:auto
+  widget: opencode-go/hy4-flash:auto
+defaultThinkingLevel: auto
 cycleOrder:
+  - smol
   - default
   - slow
-  - plan
+edit:
+  mode: hashline
+lsp:
+  formatOnWrite: true
+  diagnosticsOnEdit: true
+extendedContext: true
+task:
+  eager: preferred
+  completionProbe: false
+  enableLsp: true
+  autoParallel: on
+  showResolvedModelBadge: true
+  enableEffort: true
+  perCallModel: on
+retry:
+  rateLimitWalksChain: true
+  usageAwareFallback: true
+  usageReservePolicy: confirm
+  fallbackChains:
+    opencode-go/deepseek-v4.1-flash:
+      - stencil/deepseek/deepseek-v4.1-flash:auto
+    opencode-go/hy4-flash:
+      - stencil/deepseek/deepseek-v4.1-flash:auto
+    opencode-go/muse-ember-1.1:
+      - opencode-go/deepseek-v4.1-flash:auto
+    stencil/google/gemini-4-neon:
+      - opencode-go/deepseek-v4.1-flash:auto
+    stencil/jev-latest:
+      - opencode-go/jev-1.16
 spotlight:
   experiment:
     enabled: true
-  model: whiskers-latest
 advisor:
   enabled: true
-compaction:
-  enabled: true
+  reviewMode: agent-end
+power:
+  sleepPrevention: system
+update:
+  auto: true
+tools:
+  commandNotices: true
