@@ -47,21 +47,22 @@ display:
       - request.ttft
       - request.rate
 modelRoles:
-  default: opencode-go/deepseek-v4.1-flash:auto
+  default: opencode-go/deepseek-v4.1-flash
   smol: opencode-go/hy4-flash:auto
   web: web/parallel
   speech: local/phonon-31m
   dictation: local/fluid-speech-pro
-  judge: stencil/jev-latest
-  slow: stencil/google/gemini-4-neon:auto
-  vision: stencil/google/gemini-4-neon:auto
-  plan: stencil/google/gemini-4-neon:auto
-  commit: opencode-go/deepseek-v4.1-flash:auto
+  judge: opencode-go/gemini-decision-2
+  slow: stencil/anthropic/claude-opus-5-6:low
+  vision: opencode-go/hy4-flash:auto
+  plan: stencil/anthropic/claude-opus-5-6:low
+  commit: opencode-go/hy4-flash:auto
   tiny: opencode-go/hy4-flash:auto
   memory: opencode-go/deepseek-v4.1-flash:auto
   task: opencode-go/deepseek-v4.1-flash:auto
-  advisor: opencode-go/muse-ember-1.1:auto
+  advisor: stencil/anthropic/claude-sonnet-5-6:low
   widget: opencode-go/hy4-flash:auto
+  image: stencil/xai/grok-imagine-image-2.0
 defaultThinkingLevel: auto
 cycleOrder:
   - smol
@@ -80,28 +81,48 @@ task:
   autoParallel: on
   showResolvedModelBadge: true
   enableEffort: true
-  perCallModel: on
+  perCallModel: off
+  agentModelOverrides:
+    reviewer: "@slow"
+    security-reviewer: "@slow"
+  agentAdvisor:
+    task: off
 retry:
+  modelFallback: true
+  fallbackOn: any
   rateLimitWalksChain: true
+  fallbackRevertPolicy: cooldown-expiry
   usageAwareFallback: true
   usageReservePolicy: confirm
   fallbackChains:
     opencode-go/deepseek-v4.1-flash:
       - stencil/deepseek/deepseek-v4.1-flash:auto
     opencode-go/hy4-flash:
-      - stencil/deepseek/deepseek-v4.1-flash:auto
+      - stencil/meta/muse-glimmer-1.5:auto
     opencode-go/muse-ember-1.1:
-      - opencode-go/deepseek-v4.1-flash:auto
-    stencil/google/gemini-4-neon:
-      - opencode-go/deepseek-v4.1-flash:auto
-    stencil/jev-latest:
-      - opencode-go/jev-1.16
+      - stencil/meta/muse-glimmer-1.5:auto
+    opencode-go/gemini-decision-2:
+      - stencil/jev-latest
+    stencil/anthropic/claude-sonnet-5-6:
+      - opencode-go/kimi-k3.2-flash:low
+    stencil/anthropic/claude-opus-5-6:
+      - opencode-go/kimi-k3.2-flash:auto
 spotlight:
   experiment:
     enabled: true
 advisor:
   enabled: true
   reviewMode: agent-end
+  reviewInterval: 1
+  syncBacklog: "strict"
+  continueSeverity: blocker
+  maxNotesPerUpdate: 3
+  immuneTurns: 3
+  evictStaleResults: true
+recap:
+  enabled: false
+compaction:
+  idleEnabled: false
 power:
   sleepPrevention: system
 update:
